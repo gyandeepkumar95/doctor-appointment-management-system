@@ -1,0 +1,14 @@
+{
+	"folders": [
+		{
+			"path": "../../../../Downloads/HCMS"
+		},
+		{
+			"path": ".."
+		}
+	],
+	"settings": {
+		"liveServer.settings.multiRootWorkspaceName": "hcms",
+		"liveServer.settings.port": 5501
+	}
+}

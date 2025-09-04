@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Student Medical History</title>
+  <link rel="stylesheet" href="/css/student-details.css" />
+  <script defer src="/js/student-details.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-container">
+      <img src="https://img.icons8.com/ios-filled/50/4a90e2/hospital.png" alt="Hospital Logo" />
+      <h1>College Healthcare Management System</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <button class="back-button" onclick="window.location.href='view-records.html'">← Back to Records</button>
+
+    <section class="student-info">
+      <h2 id="studentName">John Doe</h2>
+      <p>ID: <span id="studentId">ST12345</span></p>
+    </section>
+
+    <section class="medical-history">
+      <h3>Medical History</h3>
+      <div id="historyContainer" class="history-container">
+        <!-- JS will render medical record cards here -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>

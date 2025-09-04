@@ -1,0 +1,121 @@
+/* Reset some basic styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: Arial, sans-serif;
+    background-color: #e9f1f7; /* Soft background color */
+    padding: 0 20px;
+  }
+  
+  /* Header styling */
+  .page-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    background-color: #0177B7; /* Hospital-themed blue */
+    color: white;
+    padding: 20px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    z-index: 10;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  }
+  
+  .page-header h1 {
+    font-size: 2rem;
+  }
+  
+  .page-header .action-buttons {
+    display: flex;
+    gap: 10px;
+  }
+  
+  .page-header .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+  
+  /* Button styling */
+  .add-btn {
+    background-color: #28a745;
+    color: white;
+  }
+  
+  .add-btn:hover {
+    background-color: #218838;
+  }
+  
+  .delete-btn {
+    background-color: #dc3545;
+    color: white;
+  }
+  
+  .delete-btn:hover {
+    background-color: #c82333;
+  }
+  
+  /* Adjust body padding to avoid overlap with header */
+  body {
+    padding-top: 100px; /* Give space for the fixed header */
+  }
+  
+  /* Staff card container styling */
+  .staff-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 20px;
+  }
+  
+  /* Individual staff card styling */
+  .staff-card {
+    background-color: white;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    width: 300px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+  }
+  
+  .staff-card:hover {
+    transform: scale(1.05);
+  }
+  
+  .staff-card-header {
+    padding: 20px;
+    text-align: center;
+  }
+  
+  .staff-card-img {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+  }
+  
+  .staff-card-body {
+    padding: 20px;
+  }
+  
+  .staff-card-body h3 {
+    font-size: 1.5rem;
+    margin-bottom: 15px;
+    color: #333;
+  }
+  
+  .staff-card-body p {
+    margin-bottom: 10px;
+    color: #555;
+  }
+  

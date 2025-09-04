@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Book Appointment</title>
+  <link rel="stylesheet" href="/css/index.css" />
+  <style>
+    body {
+      background-color: #f9fbfd;
+    }
+  </style>
+</head>
+<body>
+  <!-- Appointment Form -->
+  <section class="appointment-section" id="appointment-form">
+    <h2>Book an Appointment</h2>
+
+   
+
+
+    <!-- ✅ Animated Success card -->
+<div id="successCard" class="success-card">
+  <div class="success-animation">
+    <div class="checkmark">
+      <svg viewBox="0 0 52 52">
+        <circle class="circle" cx="26" cy="26" r="25" fill="none"/>
+        <path class="check" fill="none" d="M14 27l7 7 16-16"/>
+      </svg>
+    </div>
+    <h3>Appointment Confirmed!</h3>
+  </div>
+  <div class="success-details">
+    <p><strong>Name:</strong> <span id="scName"></span></p>
+    <p><strong>Mobile Number:</strong> <span id="scId"></span></p>
+    <p><strong>Date:</strong> <span id="scDate"></span></p>
+    <p><strong>Time:</strong> <span id="scTime"></span></p>
+    <p><strong>Reason:</strong> <span id="scReason"></span></p>
+    <p><strong>Booking Number:</strong> <span id="scBookingNumber"></span></p>
+    <p><strong>Status:</strong> <span id="scStatus" style="font-weight: bold; color: green;"></span></p>
+  </div>
+</div>
+
+
+    <!-- ❌ Error message box -->
+    <div id="errorMsg" style="display: none; margin-bottom: 20px; padding: 15px; border-radius: 8px; background: #ffe6e6; border: 1px solid #ffb3b3; color: #cc0000;">
+      <strong>Error:</strong> <span id="errorText"></span>
+    </div>
+
+    <!-- Appointment Form -->
+    <form class="appointment-form" id="appointmentForm">
+      <div class="form-group">
+        <label for="studentName">Patient Name</label>
+        <input type="text" id="studentName" name="studentName" placeholder="Enter your full name" required />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="studentId">Patient Mobile No</label>
+        <input type="text" id="studentId" name="studentId" placeholder="Enter your Mobile No" optional />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="patientAge">Patient Age</label>
+        <input type="text" id="patientAge" name="patientAge" placeholder="Enter patient age" required />
+        <small class="error-msg"></small>
+      </div>
+      
+      <div class="form-group">
+        <label for="patientBodyWeight">Patient Body Weight</label>
+        <input type="text" id="patientBodyWeight" name="patientBodyWeight" placeholder="Enter patient weight" required />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentDate">Appointment Date</label>
+        <input type="date" id="appointmentDate" name="appointmentDate" required />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="appointmentTime">Appointment Time</label>
+        <input type="time" id="appointmentTime" name="appointmentTime"  />
+        <small class="error-msg"></small>
+      </div>
+
+      <div class="form-group">
+        <label for="reason">Reason for Visit</label>
+        <textarea id="reason" name="reason" rows="3" placeholder="Describe symptoms or reason" required></textarea>
+        <small class="error-msg"></small>
+      </div>
+
+      <button type="submit" class="submit-btn">Submit Request</button>
+    </form>
+  </section>
+  
+
+
+<script>
+  document.getElementById("appointmentForm").addEventListener("submit", function (event) {
+  event.preventDefault(); // Prevent the form from submitting the traditional way
+
+  // Collect form data
+  const formData = {
+    patientName: document.getElementById("studentName").value,
+    patientId: document.getElementById("studentId").value,
+    patientAge: document.getElementById("patientAge").value,
+    patientBodyWeight: document.getElementById("patientBodyWeight").value,
+    appointmentDate: document.getElementById("appointmentDate").value,
+    appointmentTime: document.getElementById("appointmentTime").value,
+    reason: document.getElementById("reason").value
+  };
+
+  // Make a POST request to the API to book an appointment
+  fetch("http://localhost:8080/api/appointment/book", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(formData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.message === "Booking confirmed") {
+      // Show success message and display booking details
+      document.getElementById("successCard").style.display = "block";
+      document.getElementById("scName").textContent = data.appointmentDetails.patientName;
+      document.getElementById("scId").textContent = data.appointmentDetails.patientId;
+      document.getElementById("scDate").textContent = data.appointmentDetails.appointmentDate;
+      document.getElementById("scTime").textContent = data.appointmentDetails.appointmentTime;
+      document.getElementById("scReason").textContent = data.appointmentDetails.reason;
+      document.getElementById("scBookingNumber").textContent = data.appointmentDetails.bookingNumber;
+      document.getElementById("scStatus").textContent = data.status;
+    } else {
+      // Show error message if slots are full
+      document.getElementById("errorMsg").style.display = "block";
+      document.getElementById("errorText").textContent = data.error;
+      document.getElementById("successCard").style.display = "none"; // Hide success card if error occurs
+    }
+  })
+  .catch(error => {
+    console.error("Error:", error);
+    document.getElementById("errorMsg").style.display = "block";
+    document.getElementById("errorText").textContent = "An error occurred. Please try again later.";
+  });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+fetch('http://localhost:8080/api/appointment/book', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Basic ' + btoa('admin:admin123') // encode username:password
+  },
+  body: JSON.stringify({
+    studentName: "John Doe",
+    reason: "Headache",
+    appointmentDate: "2025-04-22",
+    // other fields...
+  })
+})
+.then(res => res.json())
+.then(data => console.log(data))
+.catch(err => console.error("Error:", err));
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Appointment Records - College Healthcare Management System</title>
+  <script>
+    // Secure the dashboard page
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      window.location.href = "/pages/staff-login.html";
+    }
+  </script>
+  <link rel="stylesheet" href="/css/todays-appointment.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <h1>Appointment Records</h1>
+  </header>
+
+  <!-- Table Section -->
+  <main class="table-section">
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Booking No</th>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Age</th>
+            <th>Body Weight (kg)</th>
+            <th>Appointment Date</th>
+            <th>Appointment Time</th>
+            <th>Reason</th>
+            <th>View</th>
+          </tr>
+        </thead>
+        <tbody id="appointment-table-body">
+          <!-- JavaScript will populate rows here -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+  </footer>
+
+  <!-- Patient Profile Card -->
+  <div id="detailsModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div class="profile-section">
+        <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="Profile" class="profile-img" />
+        <h2 id="modalPatientName">Patient Name</h2>
+        <p id="modalBookingNumber">Booking #: </p>
+      </div>
+      <div class="details-grid" id="modalDetailsGrid">
+        <!-- JS will fill this in -->
+      </div>
+    </div>
+  </div>
+  
+
+  <!-- JavaScript -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      fetchAppointmentsForToday();
+
+      // Close profile card
+      document.getElementById("close-btn").addEventListener("click", () => {
+        document.getElementById("profile-card").classList.add("hidden");
+      });
+    });
+
+    function fetchAppointmentsForToday() {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        alert("Please log in to access the appointments.");
+        window.location.href = "/pages/staff-login.html";
+        return;
+      }
+
+      fetch("http://localhost:8080/api/appointment/searchForToday", {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      })
+      .then(response => response.json())
+      .then(data => {
+        populateTable(data);
+      })
+      .catch(error => {
+        console.error("Error fetching today's appointments:", error);
+      });
+    }
+
+    function populateTable(appointments) {
+      const tableBody = document.getElementById("appointment-table-body");
+      tableBody.innerHTML = "";
+
+      appointments.forEach((appointment, index) => {
+        const row = document.createElement("tr");
+
+        const viewBtn = document.createElement("button");
+        viewBtn.className = "view-btn";
+        viewBtn.textContent = "View";
+
+        viewBtn.dataset.patientId = appointment.patientId || "N/A";
+        viewBtn.dataset.patientName = appointment.patientName || "N/A";
+        viewBtn.dataset.patientAge = appointment.patientAge || "N/A";
+        viewBtn.dataset.patientWeight = appointment.patientBodyWeight || "N/A";
+        viewBtn.dataset.appointmentDate = appointment.appointmentDate || "N/A";
+        viewBtn.dataset.appointmentTime = appointment.appointmentTime || "N/A";
+        viewBtn.dataset.reason = appointment.reason || "N/A";
+        viewBtn.dataset.bookingNumber = appointment.bookingNumber || index + 1;
+
+        viewBtn.addEventListener("click", (e) => {
+          showProfile(e.target.dataset);
+        });
+
+        row.innerHTML = `
+          <td>${appointment.bookingNumber || index + 1}</td>
+          <td>${appointment.patientId || "N/A"}</td>
+          <td>${appointment.patientName || "N/A"}</td>
+          <td>${appointment.patientAge || "N/A"}</td>
+          <td>${appointment.patientBodyWeight || "N/A"}</td>
+          <td>${appointment.appointmentDate || "N/A"}</td>
+          <td>${appointment.appointmentTime || "N/A"}</td>
+          <td>${appointment.reason || "N/A"}</td>
+        `;
+
+        const td = document.createElement("td");
+        td.appendChild(viewBtn);
+        row.appendChild(td);
+        tableBody.appendChild(row);
+      });
+    }
+
+    function showProfile(data) {
+  document.getElementById("detailsModal").classList.remove("hidden");
+  document.getElementById("modalPatientName").textContent = data.patientName;
+
+  const modalBookingNumber = document.getElementById("modalBookingNumber");
+  modalBookingNumber.innerHTML = `
+    <div class="booking-info">
+      <span><strong>Booking #:</strong> ${data.bookingNumber}</span><br>
+      <span><strong>Patient ID:</strong> ${data.patientId}</span>
+    </div>
+  `;
+
+  const detailsGrid = document.getElementById("modalDetailsGrid");
+  detailsGrid.innerHTML = `
+    <div><strong>Patient Body Weight:</strong> ${data.patientWeight} kg</div>
+    <div><strong>Patient Age:</strong> ${data.patientAge}</div>
+    <div><strong>Appointment Date:</strong> ${data.appointmentDate}</div>
+    <div><strong>Appointment Time:</strong> ${data.appointmentTime}</div>
+    <div><strong>Reason:</strong> ${data.reason}</div>
+  `;
+}
+
+
+
+
+function closeModal() {
+  document.getElementById("detailsModal").classList.add("hidden");
+}
+
+
+  </script>
+</body>
+</html>

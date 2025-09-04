@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add New Staff</title>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("adminToken");
+
+  if (!token) {
+    // No token means user is not logged in — redirect to login
+    window.location.href = "/pages/index.html";
+  }
+
+});
+  </script>
+  <link rel="stylesheet" href="/css/add-staff.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Add New Staff</h1>
+     <!-- deactivate account -->
+<!-- Deactivate Staff Account -->
+<div class="card" id="deactivate-card" style="display: none;">
+  <h2>Deactivate Staff Account</h2>
+  <form id="deactivate-form">
+    <label for="username">Username</label>
+    <input type="text" id="username" name="username" placeholder="Enter staff username" required>
+    <button type="submit">Deactivate</button>
+  </form>
+  <p id="deactivate-message" style="margin-top: 10px; font-weight: bold;"></p>
+</div>
+
+    <form class="staff-form">
+      <div class="form-group">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="designation">Designation</label>
+        <input type="text" id="designation" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="joined">Joined Date</label>
+        <input type="date" id="joined" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="experience">Experience (Years)</label>
+        <input type="number" id="experience" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="hours">Working Hours</label>
+        <input type="text" id="hours" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input type="tel" id="phone" placeholder="enter...." />
+      </div>
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" placeholder="enter"/>
+      </div>
+      <div class="form-group full-width">
+        <label for="duties">Duties</label>
+        <textarea id="duties"></textarea>
+      </div>
+      <button type="submit">Add Staff</button>
+    <div class="link-wrapper">
+  <a href="/pages/create_username_password.html" id="activate-link">Activate Staff Account</a>
+  <a href="#" id="deactivate-link">Deactivate Staff Account</a>
+</div>
+
+
+    </form>
+
+
+    <!-- deactivate account -->
+ 
+
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("adminToken");
+      if (!token) {
+        window.location.href = "/pages/index.html";
+      }
+    
+      const form = document.querySelector(".staff-form");
+      const successMsg = document.createElement("div");
+      successMsg.style.color = "green";
+      successMsg.style.fontWeight = "bold";
+      successMsg.style.marginBottom = "15px";
+      successMsg.style.display = "none";
+    
+      // Insert success message after the H1 heading
+      const container = document.querySelector(".container");
+      const heading = container.querySelector("h1");
+      heading.insertAdjacentElement("afterend", successMsg);
+    
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+    const staff = {
+  fullName: document.getElementById("name").value,
+  designation: document.getElementById("designation").value,
+  joiningDate: document.getElementById("joined").value,
+  experience: document.getElementById("experience").value + " Years",
+  workingHours: document.getElementById("hours").value,
+  email: document.getElementById("email").value,
+  phone: document.getElementById("phone").value,
+  address: document.getElementById("location").value,
+  duties: document.getElementById("duties").value
+};
+
+        try {
+          const response = await fetch("http://localhost:8080/api/tester/addstaff", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(staff)
+          });
+    
+          if (!response.ok) {
+            throw new Error("Failed to add staff");
+          }
+    
+          const message = await response.text();
+    
+          successMsg.textContent = message;
+          successMsg.style.display = "block";
+          form.reset(); // clear form
+        } catch (error) {
+          successMsg.textContent = "Error: " + error.message;
+          successMsg.style.color = "red";
+          successMsg.style.display = "block";
+        }
+      });
+    });
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    document.getElementById("deactivate-link").addEventListener("click", function(event) {
+  event.preventDefault(); // prevent page navigation
+  const card = document.getElementById("deactivate-card");
+  card.style.display = card.style.display === "none" ? "block" : "none"; // toggle visibility
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+document.getElementById("deactivate-form").addEventListener("submit", async function (e) {
+  e.preventDefault();
+
+  const username = document.getElementById("username").value;
+  const messageElement = document.getElementById("deactivate-message");
+  const token = localStorage.getItem("adminToken");
+
+  try {
+    const response = await fetch("http://localhost:8080/api/tester/deActiate", {
+      method: "POST", // Change this to PUT/DELETE if your backend requires it
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ username: username })
+    });
+
+    if (!response.ok) {
+      throw new Error("Failed to deactivate staff");
+    }
+
+    const result = await response.text(); // or .json() if your API returns JSON
+    messageElement.textContent = result;
+    messageElement.style.color = "green";
+  } catch (error) {
+    messageElement.textContent = "Error: " + error.message;
+    messageElement.style.color = "red";
+  }
+});
+
+    </script>
+    
+</body>
+</html>

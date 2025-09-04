@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - Healthcare Management System</title>
+  <link rel="stylesheet" href="/css/admin-dashboard.css" />
+  <script defer src="/js/admin-dashboard.js"></script>
+</head>
+
+<body>
+  <div class="dashboard-container">
+    <header class="mobile-header">
+      <label for="menu-toggle" class="hamburger">&#9776;</label>
+      <span class="dashboard-title">Admin Dashboard</span>
+    </header>
+    
+    <input type="checkbox" id="menu-toggle" />
+    
+
+   <aside class="sidebar">
+  <h3>Admin Dashboard</h3>
+
+  <!-- Profile Section -->
+  <div class="admin-profile">
+    <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="Admin Profile" class="profile-pic" />
+    <div class="admin-details">
+      <p class="admin-name">sonu kumar</p>
+      <p class="admin-email">gautamrocky909621@gmail.com</p>
+      <p class="admin-phone">+91-7294085931</p>
+    </div>
+  </div>
+
+  <nav>
+    <ul>
+      <li><a href="#">Dashboard</a></li>
+      <li><a href="/pages/staff-manage.html">Manage Staff</a></li>
+      <li><a href="/pages/add-staff.html">Add new Staff</a></li>
+      <li><a href="#" id="logout-link" onclick="logout()">Logout</a></li>
+    </ul>
+  </nav>
+</aside>
+
+
+    <div class="main-content">
+     
+        <header class="page-header">
+          <h1>Health Care Management System</h1>
+        </header>
+      <div class="overview">
+        <div class="overview-item">
+          <h4>Total Staff</h4>
+          <p id="total-staff">0</p>
+        </div>
+        <div class="overview-item">
+          <h4>Today's Appointments</h4>
+          <p id="total-appointments">0</p>
+        </div>
+        <div class="overview-item">
+          <h4>Total Records</h4>
+          <p id="total-records">0</p>
+        </div>
+        <div class="overview-item">
+          <h4>Treated Records</h4>
+          <p class="stat-value" id="total-treated-patients">--</p>
+        </div>
+      </div>
+
+      <!-- <div class="management">
+        <div class="staff-management">
+          <h3>Generate Staff Username & Password</h3>
+          <form id="generate-credentials-form">
+            <label for="staff-name">Staff Name</label>
+            <input type="text" id="staff-name" placeholder="Enter Staff Name" required />
+            <button type="submit" class="generate-btn">Generate</button>
+          </form>
+          <p id="generated-credentials" class="generated-credentials"></p>
+        </div> -->
+
+        <section class="action-buttons">
+          <a class="btn" href="/pages/todays-appointment.html" onclick="fetchAppointmentsForToday()">➕ Today's Appointments</a>
+   
+          
+           <a class="btn" href="/pages/add-record.html">➕ Add New Record</a>
+           <a class="btn" href="/pages/view-records.html">➕ All Appointment Records</a>
+           <a class="btn" href="/pages/visited-record.html">➕ Visited Record</a>
+   
+         </section>
+      </div>
+    </div>
+  </div>
+
+
+
+
+  <div id="permissionCard" style="display: none;" class="permission-card">
+    <p>Are you sure you want to logout?</p>
+    <button onclick="confirmLogout()">Yes</button>
+    <button onclick="cancelLogout()">No</button>
+  </div>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const token = localStorage.getItem("adminToken");
+    if (!token) {
+      window.location.href = "/pages/index.html";
+      return;
+    }
+
+    function updateDiv(id, value) {
+      const div = document.getElementById(id);
+      if (div) {
+        div.textContent = value;
+      } else {
+        console.warn(`Element with id="${id}" not found.`);
+      }
+    }
+
+    // Total appointments
+    fetch("http://localhost:8080/api/appointment/totalBookingForToday", {
+      headers: { "Authorization": "Bearer " + token }
+    })
+      .then(res => res.ok ? res.text() : Promise.reject("Appointments fetch failed"))
+      .then(data => updateDiv("total-appointments", data))
+      .catch(err => updateDiv("total-appointments", "N/A"));
+
+    // Total staff
+    fetch("http://localhost:8080/api/tester/totalStaff", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token }
+    })
+      .then(res => res.ok ? res.text() : Promise.reject("Staff fetch failed"))
+      .then(data => updateDiv("total-staff", data))
+      .catch(err => updateDiv("total-staff", "N/A"));
+
+    // Total records
+    fetch("http://localhost:8080/api/appointment/getAll", {
+      headers: { "Authorization": "Bearer " + token }
+    })
+      .then(res => res.ok ? res.json() : Promise.reject("Records fetch failed"))
+      .then(data => updateDiv("total-records", data.length))
+      .catch(err => updateDiv("total-records", "N/A"));
+
+    // Treated patients (GET request)
+    fetch("http://localhost:8080/api/addNewRecord/treatedPatient", {
+      method: "GET",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json"
+      }
+    })
+      .then(res => res.ok ? res.json() : Promise.reject("Treated records fetch failed"))
+      .then(data => updateDiv("total-treated-patients", data))
+      .catch(err => updateDiv("total-treated-patients", "Error"));
+  });
+
+  function logout() {
+    document.getElementById("permissionCard").style.display = "block";
+  }
+
+  function confirmLogout() {
+    const token = localStorage.getItem("adminToken");
+
+    fetch("http://localhost:8080/api/tester/logout", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + token }
+    })
+      .then(res => {
+        if (res.ok) {
+          localStorage.removeItem("adminToken");
+          window.location.href = "/pages/index.html";
+        } else {
+          return res.text().then(msg => alert("Logout failed: " + msg));
+        }
+      })
+      .catch(() => alert("Something went wrong during logout."));
+  }
+
+  function cancelLogout() {
+    document.getElementById("permissionCard").style.display = "none";
+  }
+</script>
+
+  
+    
+</body>
+
+</html>

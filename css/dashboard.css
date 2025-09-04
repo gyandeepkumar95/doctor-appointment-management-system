@@ -1,0 +1,602 @@
+/* Reset and base styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+ 
+  
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f4f9fd;
+    color: #333;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  
+  /* Header */
+  .header {
+    background-color: #ffffff;
+    padding: 15px 30px;
+    width: 100%; /* Full width on all screens */
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1000;
+  }
+  @media (max-width: 600px) {
+    .header {
+      padding: 12px 16px;
+    }
+  }
+  
+  
+  
+  .logo-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  
+  .logo {
+    width: 40px;
+  }
+  
+  h1 {
+    color: #4a90e2;
+    font-size: 22px;
+    margin-left: 15px;
+    flex-grow: 1;
+  }
+  
+  /* Hamburger Icon (Only for large devices) */
+  .hamburger {
+    font-size: 30px;
+    color: #4a90e2;
+    cursor: pointer;
+    display: none; /* Initially hidden for mobile devices */
+    padding: 10px;
+    border: 2px solid #4a90e2;
+    border-radius: 50%;
+    background-color: #fff;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s;
+  }
+  
+  .hamburger:hover {
+    background-color: #4a90e2;
+    color: #fff;
+    transform: scale(1.1);
+  }
+  
+  .hamburger.active {
+    transform: rotate(90deg); /* Turn hamburger into a cross */
+  }
+  
+  /* Main Content */
+  .main-content {
+    padding: 30px;
+    flex: 1;
+    position: relative;
+    top: 0; /* Reset any fixed positioning */
+    right: 0; /* Remove fixed positioning */
+    width: 100%; /* Ensures content takes up full width */
+    box-sizing: border-box; /* Prevents content from overflowing */
+  }
+  
+  /* Adjust padding on smaller screens */
+  @media (max-width: 768px) {
+    .main-content {
+      padding: 20px;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .main-content {
+      padding: 15px;
+    }
+  }
+  
+  
+  /* Quick Stats */
+  .quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .stat-card {
+    background-color: #ffffff;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    text-align: center;
+  }
+  
+  .stat-card h3 {
+    color: #4a90e2;
+    font-size: 18px;
+    margin-bottom: 10px;
+  }
+  
+  .stat-card .stat-value {
+    font-size: 24px;
+    font-weight: 600;
+  }
+  
+  /* Appointments Section */
+  .appointments-section {
+    margin-bottom: 30px;
+  }
+  
+  .appointments-section h2 {
+    color: #4a90e2;
+    margin-bottom: 15px;
+  }
+  
+  .appointments-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .appointments-table th, .appointments-table td {
+    padding: 10px;
+    text-align: left;
+    border: 1px solid #ddd;
+  }
+  
+  .appointments-table th {
+    background-color: #f4f9fd;
+    font-weight: 600;
+  }
+  
+  .appointments-table tr:hover {
+    background-color: #f1f1f1;
+  }
+  
+  .appointments-table td {
+    font-size: 14px;
+  }
+  
+  .action-buttons {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 30px;
+  }
+  
+  .btn {
+    background-color: #4a90e2;
+    color: white;
+    padding: 12px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background-color 0.3s;
+  }
+  
+  .btn:hover {
+    background-color: #3a78c2;
+  }
+  
+  /* Footer */
+  .footer {
+    background-color: #e9f1fa;
+    padding: 15px;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-top: auto;
+  }
+  
+  /* Responsive Styles */
+  @media (max-width: 768px) {
+    /* Remove the hamburger icon for small devices */
+    .hamburger {
+      display: none;
+    }
+  
+    .quick-stats {
+      grid-template-columns: 1fr;
+    }
+  
+    .stat-card h3 {
+      font-size: 16px;
+    }
+  
+    .stat-card .stat-value {
+      font-size: 22px;
+    }
+  
+    .appointments-table th, .appointments-table td {
+      padding: 8px;
+    }
+  
+    .appointments-table td {
+      font-size: 12px;
+    }
+  
+    .action-buttons {
+      flex-direction: column;
+      gap: 15px;
+    }
+  }
+
+  
+
+
+  
+
+  
+  .profile-menu {
+    position: relative;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  
+  .profile-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #4a90e2;
+    transition: box-shadow 0.3s ease;
+  }
+  
+  .profile-icon:hover {
+    box-shadow: 0 0 10px rgba(0, 128, 255, 0.2);
+  }
+  
+  .profile-dropdown {
+    display: none;
+    position: absolute;
+    top: 50px;
+    right: 0;
+    background-color: #fff;
+    width: 160px;
+    border-radius: 10px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease-in-out;
+  }
+  
+  .profile-dropdown ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .profile-dropdown li a {
+    display: block;
+    padding: 12px 16px;
+    text-decoration: none;
+    color: #333;
+    font-size: 14px;
+    transition: background 0.3s;
+  }
+  
+  .profile-dropdown li a:hover {
+    background-color: #f2f7ff;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+  /* Sidebar for large screens */
+.sidebar {
+  width: 240px;
+  background-color: #ffffff;
+  box-shadow: 2px 0 6px rgba(0, 0, 0, 0.1);
+  position: fixed;
+  height: 100vh;
+  padding: 20px;
+  display: none;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 30px;
+}
+
+.sidebar-logo {
+  width: 40px;
+}
+
+.sidebar-nav ul {
+  list-style: none;
+}
+
+.sidebar-nav li {
+  margin: 15px 0;
+}
+
+.sidebar-nav a {
+  text-decoration: none;
+  color: #4a90e2;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* Main layout with sidebar */
+.main-layout {
+  margin-left: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+/* Show sidebar on large screens */
+@media (min-width: 768px) {
+  .sidebar {
+    display: flex;
+  }
+  .main-layout {
+    margin-left: 240px;
+  }
+  .mobile-only {
+    display: none;
+  }
+}
+
+/* Profile dropdown for small screens */
+.profile-menu {
+  position: relative;
+}
+
+.profile-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: 50px;
+  right: 0;
+  background: white;
+  border: 1px solid #ccc;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  border-radius: 6px;
+  display: none;
+  z-index: 999;
+}
+
+.profile-dropdown ul {
+  list-style: none;
+  margin: 0;
+  padding: 10px;
+}
+
+.profile-dropdown li {
+  margin: 10px 0;
+}
+
+.profile-dropdown a {
+  text-decoration: none;
+  color: #333;
+}
+
+
+
+
+
+
+
+
+
+/* Permission Card Styles */
+.permission-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  padding: 20px;
+  background-color: white;
+  border-radius: 8px;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+  text-align: center;
+  z-index: 1000;
+}
+
+.permission-card .card-content {
+  margin-bottom: 20px;
+}
+
+.permission-card button {
+  padding: 10px 20px;
+  margin: 5px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 5px;
+}
+
+.permission-card button:first-child {
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+}
+
+.permission-card button:last-child {
+  background-color: #f44336;
+  color: white;
+  border: none;
+}
+
+.permission-card button:hover {
+  opacity: 0.8;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Prevent horizontal scroll */
+body {
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Fix the main content from shifting */
+.main-layout {
+  margin-left: 0;
+  transition: margin-left 0.3s ease; /* smooth shift if sidebar appears */
+  padding: 20px;
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* When sidebar is shown on large screens */
+@media (min-width: 768px) {
+  .main-layout {
+    margin-left: 240px; /* Equal to sidebar width */
+    width: calc(100% - 240px);
+  }
+}
+
+/* Ensure .main-content doesn't exceed screen */
+.main-content {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+
+
+
+
+
+
+/* Health Tips Section */
+.health-tips {
+  margin-bottom: 40px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.health-tips h2 {
+  color: #4a90e2;
+  margin-bottom: 15px;
+  font-size: 24px;
+  text-align: center;
+}
+
+.tip-card {
+  background-color: #f4f9fd;
+  padding: 15px;
+  margin: 10px 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.tip-card h3 {
+  color: #4a90e2;
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+
+.tip-card p {
+  color: #333;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* Responsive adjustments for the Health Tips section */
+@media (max-width: 768px) {
+  .health-tips {
+    padding: 15px;
+  }
+
+  .tip-card {
+    padding: 12px;
+  }
+
+  .tip-card h3 {
+    font-size: 16px;
+  }
+
+  .tip-card p {
+    font-size: 13px;
+  }
+}
+
+
+
+
+
+
+
+  .admin-profile {
+  text-align: center;
+  margin: 1rem 0;
+}
+
+.profile-pic {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #ffffff;
+  margin-bottom: 0.5rem;
+}
+
+.admin-details p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #f0f0f0;
+}
+
+.admin-name {
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+
+
+
+
+
+
+
+
+
+
+

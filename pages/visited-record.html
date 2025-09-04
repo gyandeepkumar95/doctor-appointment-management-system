@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Patient Records - College Healthcare Management System</title>
+  <script>
+    // Secure the dashboard page
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      window.location.href = "/pages/staff-login.html";
+    }
+  </script>
+  <link rel="stylesheet" href="/css/visited-record.css" />
+  <script defer src="/js/visited-record.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <h1>Visited Patient's Records</h1>
+  </header>
+
+  <!-- Table Section -->
+  <main class="table-section">
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Name</th>
+            <th>Date of Visit</th>
+            <th>Symptoms</th>
+            <th>Diagnosis</th>
+            <th>Prescription</th>
+            <th>Doctor's Note</th>
+            <th>Report</th>
+            <th>View</th>
+
+          </tr>
+        </thead>
+        <tbody id="record-table-body">
+          <!-- Rows populated via JS -->
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 College Healthcare Management System</p>
+  </footer>
+  <!-- Profile Modal -->
+<div id="profile-modal" class="modal hidden">
+  <div class="modal-content">
+    <span class="close-btn" onclick="closeProfileModal()">&times;</span>
+    <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="Profile Picture" class="profile-pic"/>
+    <div class="profile-details" id="profile-details">
+      <!-- Dynamic patient data here -->
+    </div>
+  </div>
+</div>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      alert("Unauthorized! Please login first.");
+      window.location.href = "/pages/staff-login.html";
+      return;
+    }
+
+    fetch("http://localhost:8080/api/addNewRecord/getVisitedRecord", {
+      method: "GET",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      }
+    })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error("Failed to fetch visited records");
+        }
+        return response.json();
+      })
+      .then(data => {
+        populateVisitedRecords(data);
+      })
+      .catch(error => {
+        console.error("Error fetching visited records:", error);
+        alert("Failed to load visited records. Please try again later.");
+      });
+  });
+
+  function populateVisitedRecords(records) {
+    const tableBody = document.getElementById("record-table-body");
+    tableBody.innerHTML = ""; // Clear previous content if any
+
+    if (!records || records.length === 0) {
+      const row = document.createElement("tr");
+      row.innerHTML = `<td colspan="9">No records found</td>`;
+      tableBody.appendChild(row);
+      return;
+    }
+
+    records.forEach(record => {
+      const row = document.createElement("tr");
+      row.innerHTML = `
+        <td>${record.patientId || "N/A"}</td>
+        <td>${record.patientName || "N/A"}</td>
+        <td>${record.dateOfVisit || "N/A"}</td>
+        <td>${record.symptoms || "N/A"}</td>
+        <td>${record.diagnosis || "N/A"}</td>
+        <td>${record.prescription || "N/A"}</td>
+        <td>${record.doctorsNote || "N/A"}</td>
+        <td>
+          ${record.uploadFile 
+            ? `<a href="${record.uploadFile}" target="_blank">View</a>` 
+            : "N/A"}
+        </td>
+        <td>
+  <button class="view-btn" onclick='openProfileModal(${JSON.stringify(record)})'>View</button>
+</td>
+
+      `;
+      tableBody.appendChild(row);
+    });
+  }
+
+
+
+
+
+
+  function openProfileModal(record) {
+  const modal = document.getElementById("profile-modal");
+  const details = document.getElementById("profile-details");
+
+  details.innerHTML = `
+    <p><strong>Patient ID:</strong> ${record.patientId || "N/A"}</p>
+    <p><strong>Name:</strong> ${record.patientName || "N/A"}</p>
+    <p><strong>Date of Visit:</strong> ${record.dateOfVisit || "N/A"}</p>
+    <p><strong>Symptoms:</strong> ${record.symptoms || "N/A"}</p>
+    <p><strong>Diagnosis:</strong> ${record.diagnosis || "N/A"}</p>
+    <p><strong>Prescription:</strong> ${record.prescription || "N/A"}</p>
+    <p><strong>Doctor's Note:</strong> ${record.doctorsNote || "N/A"}</p>
+  `;
+
+  modal.style.display = "flex";
+}
+
+function closeProfileModal() {
+  document.getElementById("profile-modal").style.display = "none";
+}
+
+
+</script>
+
+</body>
+</html>

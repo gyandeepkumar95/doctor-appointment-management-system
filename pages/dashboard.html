@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Healthcare Management Dashboard</title>
+  <script>
+    // Secure the dashboard page
+    const token = localStorage.getItem("authToken");
+    if (!token) {
+      window.location.href = "/pages/staff-login.html";
+    }
+  </script>
+  <link rel="stylesheet" href="/css/dashboard.css" />
+  <script defer src="/js/dashboard.js"></script>
+</head>
+<body>
+
+  
+<!-- Sidebar for large screens -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <img src="https://img.icons8.com/ios-filled/50/4a90e2/hospital.png" alt="Hospital Logo" class="sidebar-logo" />
+    <h2>Healthcare System</h2>
+  </div>
+  <nav class="sidebar-nav">
+    <ul>
+      <li><a href="profile.html">👤  Profile</a></li>
+      <li><a href="#" onclick="logout()">🔒 Logout</a></li> 
+    
+
+      <!-- Add the logout function here -->
+    </ul>
+  </nav>
+</aside>
+
+
+
+
+  <!-- Main Layout -->
+  <div class="main-layout">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-container">
+        <img src="https://img.icons8.com/ios-filled/50/4a90e2/hospital.png" alt="Hospital Logo" class="logo"/>
+        <h1>College Healthcare Management System</h1>
+      </div>
+
+      <!-- Profile dropdown for small screens -->
+      <div class="profile-menu mobile-only">
+        <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="Profile" class="profile-icon" onclick="toggleProfileDropdown()" />
+        <div class="profile-dropdown" id="profileDropdown">
+          <ul>
+            <li><a href="profile.html"> Profile</a></li>
+            <li><a href="#" onclick="logout()">🔒 Logout</a></li> 
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Stats -->
+      <section class="quick-stats">
+        <div class="stat-card">
+          <h3>Total Students Treated</h3>
+          <p class="stat-value" id="total-treated-patients">--</p>
+        </div>
+        <div class="stat-card">
+          <h3>Today's Appointments</h3>
+          <p class="stat-value" id="today-appointment-count">--</p>
+        </div>
+        <div class="stat-card">
+          <h3>Records This Week</h3>
+          <p class="stat-value" id="week-appointment-count">5</p>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-buttons">
+       <a class="btn" href="/pages/todays-appointment.html" onclick="fetchAppointmentsForToday()">➕ Today's Appointments</a>
+
+       
+        <a class="btn" href="/pages/add-record.html">➕ Add New Record</a>
+        <a class="btn" href="/pages/view-records.html">➕ All Appointment Records</a>
+        <a class="btn" href="/pages/visited-record.html">➕ Visited Record</a>
+
+      </section>
+
+
+
+
+
+
+
+      <!-- Health Tips Section -->
+<section class="health-tips">
+  <h2>Health Tips</h2>
+  <div class="tip-card">
+    <h3>Stay Hydrated</h3>
+    <p>Drink at least 8 glasses of water every day to maintain proper hydration.</p>
+  </div>
+  <div class="tip-card">
+    <h3>Regular Exercise</h3>
+    <p>Engage in physical activity for at least 30 minutes a day to stay healthy.</p>
+  </div>
+  <div class="tip-card">
+    <h3>Eat a Balanced Diet</h3>
+    <p>Incorporate a variety of foods, including fruits, vegetables, and proteins, in your daily meals.</p>
+  </div>
+</section>
+
+
+      <!-- Appointments -->
+      <section class="appointments-section" id="today-appointments" style="display: none;">
+        <h2>Today's Appointments</h2>
+        <table class="appointments-table">
+          <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>Appointment Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+
+      <section class="appointments-section" id="week-appointments" style="display: none;">
+        <h2>This Week's Appointments</h2>
+        <table class="appointments-table">
+          <thead>
+            <tr>
+              <th>Patient Name</th>
+              <th>Appointment Date</th>
+              <th>Appointment Time</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+    </footer>
+
+
+
+
+
+
+
+
+    <!-- Permission Card for Logout -->
+<div id="permissionCard" class="permission-card" style="display: none;">
+  <div class="card-content">
+    <p>Are you sure you want to log out?</p>
+    <button onclick="confirmLogout()">Yes, Logout</button>
+    <button onclick="cancelLogout()">No, Cancel</button>
+  </div>
+</div>
+
+  </div>
+
+  <!-- JS Functions -->
+  <script>
+
+
+
+
+    function logout() {
+      // Show confirmation dialog
+      document.getElementById("permissionCard").style.display = "block";
+    }
+  
+    function cancelLogout() {
+      // Hide confirmation dialog
+      document.getElementById("permissionCard").style.display = "none";
+    }
+  
+    function confirmLogout() {
+      const token = localStorage.getItem("authToken");
+      if (!token) {
+        alert("No token found. Please log in again.");
+        return;
+      }
+  
+      fetch("http://localhost:8080/api/tester/logout", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        }
+      })
+      .then(response => {
+        if (response.ok) {
+          // Clear token and redirect to login page
+          localStorage.removeItem("authToken");
+          alert("Logged out successfully");
+          window.location.href = "/pages/index.html"; // or your login page
+        } else {
+          alert("Logout failed. Try again.");
+        }
+      })
+      .catch(error => {
+        console.error("Error during logout:", error);
+        alert("Error during logout. See console for details.");
+      });
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+    document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("authToken");
+  if (!token) return;
+
+  fetch("http://localhost:8080/api/appointment/totalBookingForToday", {
+    method: "GET",
+    headers: {
+      "Authorization": token,
+      "Content-Type": "application/json"
+    }
+  })
+    .then(response => {
+      if (!response.ok) throw new Error("Failed to fetch today's appointment count");
+      return response.json();
+    })
+    .then(data => {
+      // Assuming the API returns a plain number, like 5
+      document.getElementById("today-appointment-count").textContent = data;
+    })
+    .catch(error => {
+      console.error("Error fetching today's appointments:", error);
+      document.getElementById("today-appointment-count").textContent = "Error";
+    });
+});
+
+
+
+
+
+
+
+
+document.addEventListener("DOMContentLoaded", () => {
+  const token = localStorage.getItem("authToken");
+  if (!token) return;
+
+  fetch("http://localhost:8080/api/addNewRecord/treatedPatient", {
+    method: "GET",
+    headers: {
+      "Authorization": token,
+      "Content-Type": "application/json"
+    }
+  })
+    .then(response => {
+      if (!response.ok) throw new Error("Failed to fetch today's appointment count");
+      return response.json();
+    })
+    .then(data => {
+      // Assuming the API returns a plain number, like 5
+      document.getElementById("total-treated-patients").textContent = data;
+    })
+    .catch(error => {
+      console.error("Error fetching today's appointments:", error);
+      document.getElementById("total-treated-patients").textContent = "Error";
+    });
+});
+  </script>
+  
+</body>
+</html>

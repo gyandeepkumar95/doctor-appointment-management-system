@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>View Records</title>
+  <link rel="stylesheet" href="/css/view-records.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="logo-container">
+      <img src="https://img.icons8.com/ios-filled/50/4a90e2/hospital.png" alt="Hospital Logo" class="logo"/>
+      <h1> Healthcare Management System</h1>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Search and Filters -->
+    <section class="search-filter" >
+      <input type="text" id="searchInput" placeholder="Search by name or ID..." />
+      <input type="date" id="fromDate" />
+      <input type="date" id="toDate" />
+      <button id="filterBtn" onclick="applyFilters()">Apply Filters</button>
+    </section>
+
+    <!-- Records Table -->
+    <section class="records-section">
+      <table class="records-table">
+        <thead>
+          <tr>
+            <th>Booking Number</th>
+            <th>Patient Name</th>
+            <th>Date of Visit</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTableBody">
+          <!-- JS will populate rows here -->
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- View Details Modal -->
+  <div id="detailsModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeModal()">&times;</span>
+      <div class="profile-section">
+        <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="Profile" class="profile-img" />
+        <h2 id="modalPatientName">Patient Name</h2>
+        <p id="modalBookingNumber">Booking #: </p>
+      </div>
+      <div class="details-grid" id="modalDetailsGrid">
+        <!-- JS fills this in -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Fetch and render all records
+    function fetchAppointments() {
+      fetch('http://localhost:8080/api/appointment/getAll', {
+        method: "GET",
+        headers: {
+          "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
+          "Content-Type": "application/json"
+        }
+      })
+        .then(res => res.json())
+        .then(data => renderTable(data))
+        .catch(error => console.error('Fetch Error:', error));
+    }
+
+    // Render table rows
+    function renderTable(data) {
+      const tableBody = document.getElementById('recordsTableBody');
+      tableBody.innerHTML = '';
+
+      if (data.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="5">No records found</td></tr>`;
+        return;
+      }
+
+      data.forEach(record => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${record.bookingNumber || 'N/A'}</td>
+          <td>${record.patientName || 'N/A'}</td>
+          <td>${record.appointmentDate || 'N/A'}</td>
+          <td>${record.status || 'N/A'}</td>
+          <td><button class="view-btn" onclick='viewDetails(${JSON.stringify(record)})'>View Details</button></td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // View Details in Modal
+    function viewDetails(record) {
+      const modal = document.getElementById('detailsModal');
+      const modalGrid = document.getElementById('modalDetailsGrid');
+      const modalName = document.getElementById('modalPatientName');
+      const modalBooking = document.getElementById('modalBookingNumber');
+
+      modalGrid.innerHTML = '';
+      modalName.textContent = record.patientName || 'Unknown Patient';
+      modalBooking.textContent = 'Booking #: ' + (record.bookingNumber || 'N/A');
+
+      for (const key in record) {
+        if (record.hasOwnProperty(key) && key !== 'patientName' && key !== 'bookingNumber') {
+          const label = key.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+          const value = record[key] || 'N/A';
+
+          const itemDiv = document.createElement('div');
+          itemDiv.textContent = `${label}: ${value}`;
+          modalGrid.appendChild(itemDiv);
+        }
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    // Close Modal
+    function closeModal() {
+      document.getElementById('detailsModal').classList.add('hidden');
+    }
+
+    // Apply filters
+    function applyFilters() {
+      const search = document.getElementById('searchInput').value.trim();
+      const from = document.getElementById('fromDate').value;
+      const to = document.getElementById('toDate').value;
+
+      // Case 1: Search present, no date filters
+      if (search && !from && !to) {
+        fetch(`http://localhost:8080/api/appointment/search?name=${encodeURIComponent(search)}`, {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
+            "Content-Type": "application/json"
+          }
+        })
+          .then(res => res.json())
+          .then(data => renderTable(data))
+          .catch(error => console.error('Search API Error:', error));
+      } else {
+        // Case 2: Dates applied or search + dates
+        fetch('http://localhost:8080/api/appointment/getAll', {
+          method: "GET",
+          headers: {
+            "Authorization": `Bearer ${localStorage.getItem("authToken")}`,
+            "Content-Type": "application/json"
+          }
+        })
+          .then(res => res.json())
+          .then(data => {
+            const filtered = data.filter(r =>
+              (!search || r.patientName?.toLowerCase().includes(search.toLowerCase()) || r.patientId?.toLowerCase().includes(search.toLowerCase())) &&
+              (!from || new Date(r.appointmentDate) >= new Date(from)) &&
+              (!to || new Date(r.appointmentDate) <= new Date(to))
+            );
+            renderTable(filtered);
+          })
+          .catch(error => console.error('Filter Error:', error));
+      }
+    }
+
+    // Load on DOM ready
+    document.addEventListener('DOMContentLoaded', fetchAppointments);
+  </script>
+</body>
+</html>

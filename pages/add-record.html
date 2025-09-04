@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Student Health Record</title>
+  <link rel="stylesheet" href="/css/add-record.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <img src="assets/logo.png" alt="Logo" class="logo" />
+      <h1 style="font-size: 20px;" >College Healthcare Management System</h1>
+    </div>
+  </header>
+
+  <main class="form-container">
+    <h2>Add New Student Health Record</h2>
+    <div id="successMessage" class="success-message" style="display: none;"></div>
+    <div id="errorMessage" class="error-message" style="display: none;"></div>
+    <form id="healthForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="studentId">Patient ID</label>
+        <!-- <select id="studentId" required>
+          <option value="">-- Select Student --</option>
+          <option value="101">101 - John Doe</option>
+          <option value="102">102 - Jane Smith</option>
+        </select> -->
+        <input type="text" id="studentId" placeholder="Enter Student ID" required />
+        <span class="error" id="studentIdError"></span>
+<br>
+        <label for="studentId">Patient Name</label>
+        <input type="text" id="studentName" placeholder="Enter Student Name" required />
+      </div>
+
+      <div class="form-group">
+        <label for="visitDate">Date of Visit</label>
+        <input type="date" id="visitDate" required />
+        <span class="error" id="visitDateError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="symptoms">Symptoms</label>
+        <textarea id="symptoms" rows="3" required></textarea>
+        <span class="error" id="symptomsError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="diagnosis">Diagnosis</label>
+        <textarea id="diagnosis" rows="3" required></textarea>
+        <span class="error" id="diagnosisError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="prescription">Prescription</label>
+        <textarea id="prescription" rows="3" required></textarea>
+        <span class="error" id="prescriptionError"></span>
+      </div>
+
+      <div class="form-group">
+        <label for="notes">Doctor's Notes</label>
+        <textarea id="notes" rows="3"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="fileUpload">Upload Files (Optional)</label>
+        <input type="file" id="fileUpload" />
+      </div>
+
+      <button type="submit" class="submit-btn">Submit</button>
+    </form>
+  </main>
+
+  <footer class="footer">
+    <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+  </footer>
+
+  <script src="/js/add-record.js"></script>
+  
+ 
+  <script>
+    document.getElementById('healthForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+
+  const data = {
+    patientId: document.getElementById('studentId').value.trim(),
+    patientName: document.getElementById('studentName').value.trim(),
+    dateOfVisit: document.getElementById('visitDate').value,
+    symptoms: document.getElementById('symptoms').value.trim(),
+    diagnosis: document.getElementById('diagnosis').value.trim(),
+    prescription: document.getElementById('prescription').value.trim(),
+    doctorsNote: document.getElementById('notes').value.trim(),
+    uploadFile: null // We'll handle file separately later
+  };
+
+  const token = localStorage.getItem("authToken");  // Get the token from localStorage
+
+  if (!token) {
+    // Handle error if no token is available (i.e., user not logged in)
+    alert('User not authenticated. Please log in first.');
+    return;
+  }
+
+  try {
+    const response = await fetch('http://localhost:8080/api/addNewRecord/addRecord', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`  // Send token in the Authorization header
+      },
+      body: JSON.stringify(data)
+    });
+
+    if (response.ok) {
+      document.getElementById('successMessage').style.display = 'block';
+      document.getElementById('successMessage').innerText = 'Record submitted successfully!';
+      document.getElementById('healthForm').reset();
+    } else {
+      document.getElementById('errorMessage').style.display = 'block';
+      document.getElementById('errorMessage').innerText = 'Failed to submit record.';
+    }
+  } catch (error) {
+    console.error('Error:', error);
+    document.getElementById('errorMessage').style.display = 'block';
+    document.getElementById('errorMessage').innerText = 'An error occurred while submitting the record.';
+  }
+});
+
+  </script>
+  
+</body>
+</html>

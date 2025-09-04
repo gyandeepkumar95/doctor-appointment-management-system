@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Medical Staff</title>
+  <link rel="stylesheet" href="/css/staff-manage.css" />
+</head>
+<body>
+  <!-- Fixed Header with buttons -->
+  <header class="page-header">
+    <h1>All Medical Staff's Details</h1>
+    <div class="action-buttons">
+        <a id="addStaffBtn" class="btn add-btn" href="/pages/add-staff.html" style="text-decoration: none;">Add Staff</a>
+      
+    </div>
+  </header>
+
+  <main class="staff-container" id="staff-container">
+    <!-- Staff cards will be populated here -->
+  </main>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const token = localStorage.getItem("adminToken");
+      if (!token) {
+        window.location.href = "/pages/index.html";
+        return;
+      }
+
+      // Fetch the staff data from the API endpoint (GET method)
+      fetch("http://localhost:8080/api/tester/getAllstaff", {
+        headers: {
+          "Authorization": "Bearer " + token
+        }
+      })
+        .then(res => {
+          if (!res.ok) throw new Error("Failed to fetch staff profiles");
+          return res.json();
+        })
+        .then(data => {
+          const container = document.getElementById("staff-container");
+
+          if (Array.isArray(data)) {
+            data.forEach(staff => {
+              const card = document.createElement("div");
+              card.className = "staff-card";
+              card.innerHTML = `
+                <div class="staff-card-header">
+                  <img src="https://img.icons8.com/ios-filled/100/4a90e2/user-male-circle.png" alt="${staff.fullName}'s profile picture" class="staff-card-img" />
+                </div>
+                <div class="staff-card-body">
+                  <h3>${staff.fullName}</h3>
+                  <p><strong>Designation:</strong> ${staff.designation}</p>
+                  <p><strong>Joining Date:</strong> ${staff.joiningDate}</p>
+                  <p><strong>Experience:</strong> ${staff.experience}</p>
+                  <p><strong>Working Hours:</strong> ${staff.workingHours}</p>
+                  <p><strong>Email:</strong> ${staff.email}</p>
+                  <p><strong>Phone:</strong> ${staff.phone}</p>
+                  <p><strong>Address:</strong> ${staff.address}</p>
+                  <p><strong>Duties:</strong> ${staff.duties}</p>
+                  <button class="btn delete-btn" data-email="${staff.email}">Delete</button>
+                </div>
+              `;
+              container.appendChild(card);
+            });
+          }
+
+          // Attach delete event listeners (exclude header delete)
+          const deleteButtons = document.querySelectorAll('.delete-btn:not(.static-delete)');
+          deleteButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+              const email = e.target.getAttribute('data-email');
+              if (email) deleteStaff(email);
+            });
+          });
+        })
+        .catch(err => {
+          console.error("Error fetching staff:", err);
+          const container = document.getElementById("staff-container");
+          container.innerHTML = `<p style="color:red;">Unable to load staff profiles. Please try again later.</p>`;
+        });
+    });
+
+    function deleteStaff(email) {
+      const token = localStorage.getItem("adminToken");
+
+      if (!token) {
+        alert("You need to log in as an admin to delete a staff member.");
+        return;
+      }
+
+      fetch("http://localhost:8080/api/tester/deleteStaff", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token
+        },
+        body: JSON.stringify({ email })
+      })
+      .then(response => {
+        if (!response.ok) {
+          if (response.status === 401) {
+            alert("Unauthorized: Please check your login or role.");
+          } else {
+            alert("Failed to delete staff. Please try again.");
+          }
+          throw new Error("Delete failed");
+        }
+        return response.text(); // Use text() not json()
+      })
+      .then(message => {
+        alert(message); // Shows: "Staff deleted successfully"
+        location.reload();
+      })
+      .catch(error => {
+        console.error("Error:", error);
+        alert("Error occurred: " + error.message);
+      });
+    }
+  </script>
+</body>
+</html>

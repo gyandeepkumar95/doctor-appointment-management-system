@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>College Healthcare Management System</title>
+  <link rel="stylesheet" href="/css/staff-login.css" />
+  <script defer src="/js/staff-login.js"></script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="main-header">
+    <div class="header-content">
+      <img src="https://img.icons8.com/ios-filled/50/4a90e2/hospital.png" alt="Hospital Logo" class="logo"/>
+      <h1>College Healthcare Management System</h1>
+    </div>
+  </header>
+
+  <!-- Login Section -->
+  <main class="login-container">
+    <div class="login-card">
+      <h2>Medical Staff Login</h2>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" placeholder="Enter username"/>
+          <small class="error-message" id="usernameError"></small>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="Enter password"/>
+          <small class="error-message" id="passwordError"></small>
+        </div>
+        <!-- <button type="submit" class="login-btn">Login</button> -->
+        <div class="form-group">
+          <small class="error-message" id="loginError"></small>
+        </div>
+        
+        <button type="submit" class="login-btn">Login</button>
+
+      </form>
+      <p class="request-access">
+        Don’t have an account? <a href="mailto:admin@collegehealth.com?subject=Request for Login Credentials&body=Dear Admin,%0D%0A%0D%0AI am a medical staff member and I would like to request login credentials for the College Healthcare Management System.%0D%0A%0D%0AThank you." target="_blank">Request access from admin</a>
+      </p>
+      
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="main-footer">
+    <p>&copy; 2025 College Healthcare Management System. All rights reserved.</p>
+  </footer>
+
+
+  <script>
+   document.addEventListener("DOMContentLoaded", () => {
+  const loginForm = document.getElementById("loginForm");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const usernameError = document.getElementById("usernameError");
+  const passwordError = document.getElementById("passwordError");
+  const loginError = document.getElementById("loginError");
+
+  loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    // Reset previous error messages
+    usernameError.textContent = "";
+    passwordError.textContent = "";
+    loginError.textContent = "";
+
+    const username = usernameInput.value.trim();
+    const password = passwordInput.value.trim();
+
+    let hasError = false;
+
+    // Client-side validation
+    if (!username) {
+      usernameError.textContent = "Username is required.";
+      hasError = true;
+    }
+    if (!password) {
+      passwordError.textContent = "Password is required.";
+      hasError = true;
+    }
+    if (hasError) return;
+
+    try {
+      const response = await fetch("http://localhost:8080/api/tester/user/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        // Login successful — redirect without popup
+        localStorage.setItem("authToken", result.token);
+        window.location.href = "/pages/dashboard.html";
+      } else {
+        // Show backend error message
+        loginError.textContent = result.error || "Login failed. Please try again.";
+      }
+    } catch (err) {
+      console.error("Login error:", err);
+      loginError.textContent = "Server is unreachable. Please try again later.";
+    }
+  });
+});
+
+
+  </script>
+
+</body>
+
+</html>
